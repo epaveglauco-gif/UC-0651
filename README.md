@@ -41,7 +41,7 @@ Funciona sem internet, em computador e telemóvel, com modo claro/escuro e vers�
 2. Carregue os ficheiros `index.html` e `README.md` (**Add file → Upload files → Commit changes**).
 3. Vá a **Settings → Pages**. Em *Build and deployment*, escolha **Deploy from a branch**, branch **main**, pasta **/ (root)**, e carregue em **Save**.
 4. Ao fim de um ou dois minutos, a sebenta fica disponível em
-   `https://<o-seu-utilizador>.github.io/sebenta-uc0651/`
+   `https://epaveglauco-gif.github.io/sebenta-uc0651/`
 
 ## Atualizar para a versão seguinte
 
