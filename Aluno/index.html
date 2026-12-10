@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sebenta UC 0651 – Criar e simular circuitos lógicos</title>
+<meta name="description" content="Sebenta virtual interativa da UC 0651 – Criar e simular circuitos lógicos (Sistemas Digitais, Turma 1C, 2026/2027).">
+<meta name="author" content="Glauco Barbosa">
+<style>
+/* =========================================================
+   TEMA
+   ========================================================= */
+:root{
+  --bg:#f7f6f3; --paper:#ffffff; --ink:#1d1d1f; --muted:#5f5f66; --line:#e3e1dc;
+  --red:#c8102e; --purple:#6b3fa0; --blue:#2f5bb7; --navy:#1f2a44;
+  --ok:#1f8a4c; --ok-bg:#e6f5ec; --bad:#b42318; --bad-bg:#fdecea; --warn-bg:#fff6dd;
+  --th:#1d1d1f; --th-ink:#fff; --zebra:#f3f2ef; --code:#f1eff9;
+  --sidebar:280px; --radius:10px;
+  --mono:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+[data-theme="dark"]{
+  --bg:#14151a; --paper:#1c1e25; --ink:#ececf1; --muted:#a3a4ad; --line:#2e313b;
+  --red:#ff5a6e; --purple:#b38bf0; --blue:#7aa2ff; --navy:#c9d4f2;
+  --ok:#5fd08f; --ok-bg:#163223; --bad:#ff8a80; --bad-bg:#3a1c1c; --warn-bg:#3a321a;
+  --th:#2b2e38; --th-ink:#fff; --zebra:#22252d; --code:#272238;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--blue)}
+sub{font-size:.7em;line-height:0}
+code,.mono{font-family:var(--mono);font-size:.92em}
+code{background:var(--code);padding:.1em .35em;border-radius:4px}
+
+/* =========================================================
+   LAYOUT
+   ========================================================= */
+.topbar{position:fixed;inset:0 0 auto 0;height:56px;z-index:30;display:flex;align-items:center;gap:12px;padding:0 16px;
+  background:var(--paper);border-bottom:1px solid var(--line)}
+.topbar .brand{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .brand b{color:var(--red)}
+.topbar .spacer{flex:1}
+.readbar{position:fixed;top:56px;left:0;height:3px;background:var(--red);width:0;z-index:31;transition:width .1s}
+.iconbtn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;height:36px;min-width:36px;padding:0 10px;cursor:pointer;font:inherit;font-size:14px}
+.iconbtn:hover{border-color:var(--purple)}
+#menuBtn{display:none}
+.search{height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);color:var(--ink);width:200px;font:inherit;font-size:14px}
+
+aside.sidebar{position:fixed;top:56px;bottom:0;left:0;width:var(--sidebar);overflow-y:auto;background:var(--paper);border-right:1px solid var(--line);padding:16px 12px 40px;z-index:20}
+.sidebar h4{margin:14px 10px 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sidebar a{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14.5px}
+.sidebar a:hover{background:var(--bg)}
+.sidebar a.active{background:var(--code);color:var(--purple);font-weight:600}
+.sidebar a.sub{padding-left:30px;font-size:13.5px;color:var(--muted)}
+.sidebar a.sub.active{color:var(--purple)}
+.sidebar a.soon{opacity:.55}
+.sidebar .dot{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--muted);flex:none}
+.sidebar .dot.done{background:var(--ok);border-color:var(--ok)}
+.progress-box{margin:4px 10px 10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius);font-size:13px}
+.progress-track{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;background:var(--ok);width:0;transition:width .3s}
+
+main{margin-left:var(--sidebar);padding:84px 28px 80px}
+.wrap{max-width:860px;margin:0 auto}
+
+/* =========================================================
+   CONTEÚDO
+   ========================================================= */
+.cover{background:var(--paper);border:1px solid var(--line);border-left:8px solid var(--navy);border-radius:var(--radius);padding:36px 36px 30px;margin-bottom:28px}
+.cover .code{font-size:44px;font-weight:800;line-height:1.1;margin:0}
+.cover .hours{font-size:28px;font-weight:700;color:var(--muted);margin:0 0 20px}
+.cover .titlebox{border:3px solid var(--purple);padding:14px 18px;border-radius:6px}
+.cover .titlebox h1{margin:0;font-size:26px;letter-spacing:.02em}
+.cover .titlebox .tags{color:var(--blue);font-weight:700;font-size:13.5px;letter-spacing:.03em;margin-top:4px}
+.cover .kind{color:var(--red);font-size:22px;font-weight:700;margin:22px 0 2px}
+.cover .meta{color:var(--muted);font-size:14.5px}
+.cover .author{text-align:right;font-weight:700;margin-top:18px}
+
+section.chapter{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:30px 34px;margin-bottom:28px}
+section.chapter > h2{margin:0 0 6px;font-size:27px;color:var(--ink);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+section.chapter > h2 .num{color:var(--red)}
+h3{color:var(--red);font-size:20px;margin:34px 0 10px}
+h4.ex-title{margin:34px 0 10px;font-size:19px}
+p{margin:.6em 0}
+.lead{font-size:17px;color:var(--muted)}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:20px;background:var(--warn-bg);color:var(--ink);border:1px solid var(--line);vertical-align:middle}
+
+.box{border:1.5px solid var(--ink);padding:12px 16px;margin:16px 0;border-radius:4px}
+.box.idea{border-color:var(--purple);background:color-mix(in srgb,var(--purple) 6%,transparent)}
+.box.warn{border-color:var(--red);background:color-mix(in srgb,var(--red) 6%,transparent)}
+.box.tip{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 6%,transparent)}
+.formula{text-align:center;font-family:var(--mono);font-size:17px;padding:12px;margin:14px 0;background:var(--code);border-radius:8px}
+.example{border-left:4px solid var(--blue);padding:4px 0 4px 16px;margin:18px 0}
+.example > .ex-h{font-weight:700}
+.example > .ex-h b{color:var(--blue)}
+
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15px}
+th{background:var(--th);color:var(--th-ink);text-align:left;padding:8px 12px;font-weight:600}
+td{padding:7px 12px;border-bottom:1px solid var(--line)}
+tbody tr:nth-child(even) td{background:var(--zebra)}
+table.center th,table.center td{text-align:center}
+.tblwrap{overflow-x:auto}
+caption{caption-side:bottom;font-style:italic;color:var(--muted);font-size:13.5px;padding-top:6px}
+figure{margin:20px 0;text-align:center}
+figcaption{font-style:italic;color:var(--muted);font-size:13.5px;margin-top:6px}
+
+ul,ol{padding-left:1.4em}
+li{margin:.25em 0}
+
+.done-row{display:flex;justify-content:flex-end;margin-top:26px;padding-top:16px;border-top:1px dashed var(--line)}
+.done-btn{border:1.5px solid var(--ok);color:var(--ok);background:transparent;border-radius:8px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;font-weight:600}
+.done-btn.on{background:var(--ok);color:#fff}
+
+/* =========================================================
+   WIDGETS
+   ========================================================= */
+.widget{border:1px solid var(--line);background:var(--bg);border-radius:var(--radius);padding:16px 18px;margin:20px 0}
+.widget .w-h{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:10px;font-size:15px}
+.widget .w-h::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--purple)}
+.widget .w-h small{font-weight:400;color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=text],input[type=number],select{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;font-size:15px;background:var(--paper);color:var(--ink)}
+input.mono{font-family:var(--mono)}
+input:focus,select:focus{outline:2px solid color-mix(in srgb,var(--purple) 45%,transparent);border-color:var(--purple)}
+button.btn{height:38px;border:none;border-radius:8px;padding:0 14px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;background:var(--purple);color:#fff}
+button.btn.ghost{background:transparent;color:var(--purple);border:1.5px solid var(--purple)}
+button.btn:hover{filter:brightness(1.08)}
+.out{font-family:var(--mono);margin-top:10px}
+.err{color:var(--bad);font-size:14px;margin-top:6px}
+
+/* bits */
+.bits{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.bitcol{display:flex;flex-direction:column;align-items:center;gap:3px}
+.bitcol .w{font-size:12px;color:var(--muted);font-family:var(--mono)}
+.bitbtn{width:46px;height:52px;border-radius:8px;border:2px solid var(--line);background:var(--paper);font:700 22px var(--mono);color:var(--muted);cursor:pointer;transition:.12s}
+.bitbtn.on{background:var(--navy);border-color:var(--navy);color:var(--paper)}
+[data-theme="dark"] .bitbtn.on{color:#14151a}
+.nibgap{width:10px}
+.readouts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.readouts div{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}
+.readouts span{display:block;font-size:12px;color:var(--muted)}
+.readouts b{font-family:var(--mono);font-size:18px}
+
+/* pesos posicionais */
+.pos-grid{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.pos-cell{min-width:72px;border:1px solid var(--line);background:var(--paper);border-radius:8px;text-align:center;padding:6px 6px 8px}
+.pos-cell .d{font:700 26px var(--mono);color:var(--purple)}
+.pos-cell .p{font-size:11.5px;color:var(--muted)}
+.pos-cell .wt{font-family:var(--mono);font-size:13px}
+.pos-cell .pr{font-family:var(--mono);font-size:13px;color:var(--blue);font-weight:700;border-top:1px dashed var(--line);margin-top:4px;padding-top:4px}
+
+/* TTL */
+.ttl-scale{position:relative;height:34px;border-radius:6px;overflow:hidden;display:flex;margin:12px 0 4px;font-size:12px;font-weight:700;color:#fff}
+.ttl-scale div{display:flex;align-items:center;justify-content:center}
+.ttl-marker{position:absolute;top:-4px;width:3px;height:42px;background:var(--ink);border-radius:2px;transition:left .1s}
+.ttl-result{font-size:18px;font-weight:700;margin-top:10px}
+input[type=range]{width:100%;accent-color:var(--purple)}
+
+/* divisões */
+.steps td.hl{background:color-mix(in srgb,var(--purple) 16%,transparent)!important;font-weight:700}
+.steps tr.new td{animation:flash .5s}
+@keyframes flash{from{background:color-mix(in srgb,var(--blue) 30%,transparent)}}
+.readup{display:inline-block;color:var(--purple);font-weight:700}
+
+/* grupos */
+.groups{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.grp{border:2px solid var(--navy);border-radius:8px;overflow:hidden;text-align:center;min-width:64px}
+.grp .g-bits{font:600 17px var(--mono);padding:6px 10px;background:var(--paper)}
+.grp .g-bits .pad{color:var(--muted);opacity:.6}
+.grp .g-dig{font:700 20px var(--mono);background:var(--navy);color:var(--paper);padding:4px}
+
+/* ponte */
+.bridge{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:12px}
+.bridge .bx{font:700 18px var(--mono);padding:7px 18px;border:2px solid var(--navy);border-radius:8px;background:var(--paper);min-width:200px;text-align:center}
+.bridge .bx.start{border-color:var(--blue);color:var(--blue)}
+.bridge .bx.end{border-color:var(--purple);color:var(--purple)}
+.bridge .lbl{font-size:13px;color:var(--muted)}
+.bridge .arr{color:var(--muted);line-height:1}
+
+/* cor */
+.swatch{width:90px;height:90px;border-radius:10px;border:1px solid var(--line)}
+.rgb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:1;min-width:240px}
+.rgb div{border-radius:8px;padding:8px;background:var(--paper);border:1px solid var(--line);font-family:var(--mono);font-size:14px}
+.rgb div b{display:block;font-size:20px}
+
+/* exercícios */
+.ex-list{counter-reset:ex;list-style:none;padding:0}
+.ex-item{counter-increment:ex;border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px 12px 50px;margin:10px 0;position:relative;background:var(--paper)}
+.ex-item::before{content:counter(ex);position:absolute;left:12px;top:11px;width:26px;height:26px;border-radius:50%;background:var(--navy);color:var(--paper);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.ex-item.ok{border-color:var(--ok);background:var(--ok-bg)}
+.ex-item.ok::before{background:var(--ok);content:"✓"}
+.ex-item.bad{border-color:var(--bad);background:var(--bad-bg)}
+.ex-item .ans{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.ex-item .ans label{font-size:13.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.ex-item .ans input{width:150px;font-family:var(--mono)}
+.ex-item .ans select{font-size:14px}
+.ex-item .ans button{height:34px;font-size:13.5px}
+.ex-item .fb{font-size:14px;font-weight:600}
+.ex-item .sol{display:none;margin-top:8px;padding:8px 12px;border-radius:8px;background:var(--code);font-size:14.5px}
+.ex-item .sol.show{display:block}
+.ex-score{font-size:14px;color:var(--muted)}
+
+/* treino */
+.drill-q{font-size:22px;font-family:var(--mono);margin:8px 0 12px}
+.drill-stats{display:flex;gap:18px;font-size:14px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+.drill-stats b{color:var(--ink)}
+.drill-sol{margin-top:10px;font-size:14.5px;padding:10px 12px;border-radius:8px;background:var(--code);display:none}
+.drill-sol.show{display:block}
+.drill-fb{font-weight:700;margin-left:6px}
+
+/* mapa */
+.map svg{max-width:560px;width:100%}
+.map .node{cursor:pointer}
+.map .node rect{transition:.15s}
+.map .node:hover rect{stroke-width:3.5}
+
+/* próximos capítulos */
+.soon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.soon-card{border:1px dashed var(--line);border-radius:var(--radius);padding:14px 16px;background:var(--bg)}
+.soon-card .n{color:var(--red);font-weight:800;font-size:13px}
+.soon-card h5{margin:2px 0 4px;font-size:16px}
+.soon-card p{margin:0;font-size:13.5px;color:var(--muted)}
+
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:30px}
+mark{background:color-mix(in srgb,#ffd400 55%,transparent);color:inherit;border-radius:2px}
+
+/* =========================================================
+   RESPONSIVO + IMPRESSÃO
+   ========================================================= */
+@media (max-width:960px){
+  #menuBtn{display:inline-block}
+  aside.sidebar{transform:translateX(-100%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.2)}
+  body.menu-open aside.sidebar{transform:none}
+  main{margin-left:0;padding:76px 12px 60px}
+  section.chapter,.cover{padding:22px 18px}
+  .search{width:130px}
+  .readouts{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:520px){
+  .search{display:none}.cover .code{font-size:34px}
+  .bits{gap:3px}.bitbtn{width:31px;height:42px;font-size:17px}.nibgap{width:5px}.bitcol .w{font-size:10px}
+  .widget{padding:14px 12px}
+}
+@media print{
+  .topbar,.readbar,aside.sidebar,.widget,.done-row,.ans,.ex-score{display:none!important}
+  main{margin:0;padding:0}
+  section.chapter,.cover{border:none;page-break-before:always}
+  .ex-item .sol{display:block}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="iconbtn" id="menuBtn" aria-label="Abrir índice">☰</button>
+  <div class="brand"><b>UC 0651</b> · Criar e simular circuitos lógicos</div>
+  <div class="spacer"></div>
+  <input class="search" id="search" type="search" placeholder="Pesquisar…" aria-label="Pesquisar na sebenta">
+  <button class="iconbtn" id="themeBtn" title="Modo claro/escuro" aria-label="Alternar tema"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button>
+  <button class="iconbtn" id="printBtn" title="Imprimir / guardar em PDF" aria-label="Imprimir"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></button>
+</header>
+<div class="readbar" id="readbar"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="progress-box">
+    <div>Progresso: <b id="progTxt">0 / 0</b> secções estudadas</div>
+    <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+  </div>
+  <nav id="toc">
+    <h4>Início</h4>
+    <a href="#apresentacao" data-sec="apresentacao"><span class="dot"></span>Apresentação do módulo</a>
+    <h4>Desenvolvidos</h4>
+    <a href="#cap1" data-sec="cap1"><span class="dot"></span>1. Objetivos e enquadramento</a>
+    <a class="sub" href="#s1-1">1.1 Analógico e digital</a>
+    <a class="sub" href="#s1-2">1.2 Porquê o binário</a>
+    <a class="sub" href="#s1-3">1.3 Bit, nibble, byte…</a>
+    <a class="sub" href="#s1-4">1.4 Aplicações</a>
+    <a class="sub" href="#ex1">Exercícios</a>
+    <a href="#cap2" data-sec="cap2"><span class="dot"></span>2. Sistemas de numeração</a>
+    <a class="sub" href="#s2-1">2.1 Sistemas posicionais</a>
+    <a class="sub" href="#s2-2">2.2 Dec, bin, oct, hex</a>
+    <a class="sub" href="#s2-3">2.3 Conversões entre bases</a>
+    <a class="sub" href="#s2-4">2.4 Tabela de equivalências</a>
+    <a class="sub" href="#ex2">Exercícios</a>
+    <a href="#treino" data-sec="treino"><span class="dot"></span>Treino de conversões</a>
+    <h4>Próximas versões</h4>
+    <a class="soon" href="#proximos">3–10. Em desenvolvimento</a>
+    <h4>Apoio</h4>
+    <a href="#formulario">Formulário</a>
+    <a href="#bibliografia">Bibliografia</a>
+  </nav>
+</aside>
+
+<main>
+<div class="wrap">
+
+<!-- =====================================================
+     CAPA
+     ===================================================== -->
+<div class="cover" id="top">
+  <p class="code">UC 0651</p>
+  <p class="hours">45 horas</p>
+  <div class="titlebox">
+    <h1>CRIAR E SIMULAR CIRCUITOS LÓGICOS</h1>
+    <div class="tags">NUMERAÇÃO ▸ ÁLGEBRA DE BOOLE ▸ PORTAS LÓGICAS ▸ SIMULAÇÃO</div>
+  </div>
+  <p class="kind">Sebenta de apoio <span class="badge">versão interativa</span></p>
+  <div class="meta">Disciplina de Sistemas Digitais – Turma 1C – Ano letivo 2026/2027<br><i>Versão para alunos (sem soluções)</i></div>
+  <div class="author">Glauco Barbosa<br>Novembro de 2026</div>
+</div>
+
+<!-- =====================================================
+     APRESENTAÇÃO
+     ===================================================== -->
+<section class="chapter" id="apresentacao" data-track="apresentacao">
+  <h2>Apresentação do módulo</h2>
+  <p>Esta sebenta acompanha as 45 horas da UC 0651 – Criar e simular circuitos lógicos, da disciplina de Sistemas Digitais (turma 1C, ano letivo 2026/2027). Parte dos conceitos de base – os sistemas de numeração – e chega ao desenho, à simulação e à montagem de circuitos lógicos em placa de ensaio.</p>
+
+  <h3>Conteúdos da UC</h3>
+  <ol>
+    <li><a href="#cap1">Objetivos e enquadramento da UC.</a></li>
+    <li><a href="#cap2">Sistemas de numeração.</a></li>
+    <li>Aritmética binária.</li>
+    <li>Códigos binários.</li>
+    <li>Álgebra de Boole.</li>
+    <li>Portas lógicas.</li>
+    <li>Tabelas de verdade e expressões lógicas.</li>
+    <li>Simplificação de circuitos lógicos.</li>
+    <li>Desenho e simulação de circuitos.</li>
+    <li>Implementação em breadboard.</li>
+  </ol>
+
+  <p><b>Objetivos de aprendizagem.</b> No fim da UC, o formando deve ser capaz de:</p>
+  <ol>
+    <li>Representar quantidades nos sistemas decimal, binário, octal e hexadecimal.</li>
+    <li>Converter números inteiros entre as bases 2, 8, 10 e 16, escolhendo o método mais rápido.</li>
+    <li>Efetuar operações aritméticas em binário.</li>
+    <li>Identificar e utilizar os principais códigos binários.</li>
+    <li>Aplicar os postulados e teoremas da álgebra de Boole.</li>
+    <li>Identificar as portas lógicas, os seus símbolos e tabelas de verdade.</li>
+    <li>Passar de um circuito para a tabela de verdade e a expressão lógica, e vice-versa.</li>
+    <li>Simplificar circuitos lógicos.</li>
+    <li>Desenhar e simular circuitos lógicos em software.</li>
+    <li>Montar e testar circuitos lógicos em placa de ensaio.</li>
+  </ol>
+
+  <p><b>Estado desta versão.</b> Esta é a primeira versão da sebenta. Estão desenvolvidos o Capítulo 1 (enquadramento) e o Capítulo 2 (sistemas de numeração e conversões entre bases), com exemplos, exercícios e atividades práticas. Os Capítulos 3 a 10 aparecem com os conteúdos previstos e serão desenvolvidos nas versões seguintes, à medida que as aulas avançam.</p>
+
+  <p><b>Como usar esta sebenta.</b> Cada capítulo começa pelos conceitos, apresenta as regras e fórmulas em caixa, resolve exemplos passo a passo e termina com exercícios. Resolva os exercícios no caderno. A secção <a href="#s2-3">2.3 (conversões entre bases)</a> é a que se usa nas aulas de conversões.</p>
+
+  <div class="box tip"><b>Nesta versão online.</b> As caixas com um quadrado roxo (▪) são <b>atividades interativas</b>: experimente mudar os valores. Os exercícios do fim de cada capítulo resolvem-se no caderno. Marque cada capítulo como estudado para acompanhar o seu progresso (fica guardado neste browser).</div>
+
+  <p><b>Nota sobre a notação.</b> A base de um número indica-se em índice: 1011<sub>2</sub> (binário), 157<sub>8</sub> (octal), 47<sub>10</sub> (decimal) e 2F<sub>16</sub> (hexadecimal). Quando não há dúvida, os números decimais escrevem-se sem índice. Em programação e nas folhas de dados aparecem também as formas <code>0b1011</code> (binário), <code>0x2F</code> ou <code>2Fh</code> (hexadecimal). <b>LSB</b> (<i>Least Significant Bit</i>) é o bit menos significativo, o da direita; <b>MSB</b> (<i>Most Significant Bit</i>) é o mais significativo, o da esquerda.</p>
+
+  <div class="done-row"><button class="done-btn" data-done="apresentacao">Marcar como lido</button></div>
+</section>
+
+<!-- =====================================================
+     CAPÍTULO 1
+     ===================================================== -->
+<section class="chapter" id="cap1" data-track="cap1">
+  <h2><span class="num">Capítulo 1</span> – Objetivos e enquadramento da UC</h2>
+  <p>Os circuitos lógicos são a base de todos os sistemas digitais: calculadoras, computadores, telemóveis, autómatos programáveis (PLC), microcontroladores como o Arduino. Antes de os desenhar, é preciso perceber o que distingue um sistema digital de um analógico e porque é que os sistemas digitais trabalham em binário.</p>
+
+  <h3 id="s1-1">1.1 Sinais analógicos e sinais digitais</h3>
+  <p>Um sinal <b>analógico</b> varia de forma contínua e pode tomar qualquer valor dentro de um intervalo. A tensão à saída de um microfone, a temperatura de uma sala ou a posição do ponteiro de um voltímetro são grandezas analógicas.</p>
+  <p>Um sinal <b>digital</b> só toma um número limitado de valores. Nos sistemas digitais usam-se apenas dois: 0 (nível baixo, por exemplo 0 V) e 1 (nível alto, por exemplo 5 V).</p>
+
+  <figure>
+    <svg viewBox="0 0 640 190" width="100%" style="max-width:640px" role="img" aria-label="Sinal analógico e sinal digital">
+      <g font-family="Segoe UI,system-ui,sans-serif" font-size="13" fill="currentColor">
+        <text x="150" y="18" text-anchor="middle" font-weight="700">Analógico</text>
+        <text x="480" y="18" text-anchor="middle" font-weight="700">Digital</text>
+        <text x="12" y="45" fill="var(--muted)">V</text>
+        <text x="342" y="52" fill="var(--muted)">1</text>
+        <text x="342" y="152" fill="var(--muted)">0</text>
+        <text x="290" y="182" fill="var(--muted)">t</text>
+        <text x="620" y="182" fill="var(--muted)">t</text>
+      </g>
+      <g stroke="var(--muted)" stroke-width="1.2" fill="none">
+        <path d="M24 30 V170 H300"/><path d="M354 30 V170 H630"/>
+      </g>
+      <path id="sinePath" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M356 148 H400 V48 H450 V148 H480 V48 H560 V148 H590 V48 H628" fill="none" stroke="var(--purple)" stroke-width="3" stroke-linejoin="round"/>
+    </svg>
+    <figcaption>Figura 1 – Sinal analógico (contínuo) e sinal digital (apenas dois níveis)</figcaption>
+  </figure>
+
+  <div class="tblwrap"><table>
+    <thead><tr><th></th><th>Analógico</th><th>Digital</th></tr></thead>
+    <tbody>
+      <tr><td><b>Valores possíveis</b></td><td>Infinitos, dentro de um intervalo</td><td>Apenas dois: 0 e 1</td></tr>
+      <tr><td><b>Efeito do ruído</b></td><td>Altera o valor do sinal</td><td>Pequenas variações não mudam o nível lógico</td></tr>
+      <tr><td><b>Armazenamento e cópia</b></td><td>Perde qualidade a cada cópia</td><td>Cópias exatas</td></tr>
+      <tr><td><b>Exemplos</b></td><td>Microfone, termómetro de mercúrio, rádio AM/FM</td><td>Computador, PLC, Arduino, relógio digital</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="s1-2">1.2 Porque é que os sistemas digitais usam o binário</h3>
+  <p>Um circuito eletrónico distingue com muita facilidade dois estados: um transístor conduz ou não conduz, um interruptor está fechado ou aberto, um LED está aceso ou apagado. Por isso a eletrónica digital usa o sistema binário, que só tem dois algarismos: 0 e 1.</p>
+  <p>Na prática, cada nível lógico corresponde a uma <b>faixa de tensões</b> e não a um valor exato. Numa família lógica TTL alimentada a 5 V, uma entrada interpreta:</p>
+  <ul>
+    <li>0 V a 0,8 V como <b>0</b> (nível baixo, LOW);</li>
+    <li>2,0 V a 5 V como <b>1</b> (nível alto, HIGH);</li>
+    <li>entre 0,8 V e 2,0 V, um nível <b>indefinido</b>, que um circuito bem projetado nunca usa.</li>
+  </ul>
+  <div class="box idea"><b>Porque é que isto é uma vantagem?</b> Se o sinal de 5 V chegar a uma entrada com 4,6 V por causa do ruído ou de uma queda de tensão no fio, continua a ser lido como 1. Num sistema analógico, essa mesma variação seria um erro no valor do sinal.</div>
+
+  <div class="widget" id="w-ttl">
+    <div class="w-h">Atividade: o que lê uma entrada TTL? <small>arraste o cursor</small></div>
+    <div class="row"><span>Tensão na entrada:</span><b class="mono" id="ttlV">4,6 V</b></div>
+    <input type="range" id="ttlRange" min="0" max="5" step="0.1" value="4.6" aria-label="Tensão de entrada">
+    <div style="position:relative">
+      <div class="ttl-scale">
+        <div style="width:16%;background:#2f5bb7">0</div>
+        <div style="width:24%;background:#9a9aa3">indefinido</div>
+        <div style="width:60%;background:#6b3fa0">1</div>
+      </div>
+      <div class="ttl-marker" id="ttlMarker"></div>
+    </div>
+    <div class="mono" style="position:relative;height:18px;font-size:12px;color:var(--muted)"><span style="position:absolute;left:0">0 V</span><span style="position:absolute;left:16%;transform:translateX(-50%)">0,8 V</span><span style="position:absolute;left:40%;transform:translateX(-50%)">2,0 V</span><span style="position:absolute;right:0">5 V</span></div>
+    <div class="ttl-result" id="ttlOut"></div>
+  </div>
+
+  <h3 id="s1-3">1.3 Bit, nibble, byte e palavra</h3>
+  <p>Cada algarismo binário chama-se <b>bit</b> (<i>binary digit</i>). Os bits agrupam-se em conjuntos com nomes próprios:</p>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Nome</th><th>N.º de bits</th><th>Exemplo</th><th>Combinações possíveis</th></tr></thead>
+    <tbody>
+      <tr><td>Bit</td><td>1</td><td class="mono">1</td><td>2<sup>1</sup> = 2</td></tr>
+      <tr><td>Nibble</td><td>4</td><td class="mono">1011</td><td>2<sup>4</sup> = 16</td></tr>
+      <tr><td>Byte</td><td>8</td><td class="mono">1011 0110</td><td>2<sup>8</sup> = 256</td></tr>
+      <tr><td>Palavra (word)</td><td>16 (varia com o sistema)</td><td class="mono">1011 0110 0001 1111</td><td>2<sup>16</sup> = 65 536</td></tr>
+    </tbody>
+  </table></div>
+  <p>Com <i>n</i> bits formam-se 2<sup>n</sup> combinações diferentes, de 0 até 2<sup>n</sup> − 1:</p>
+  <div class="formula">N.º de combinações = 2<sup>n</sup> &nbsp;&nbsp;&nbsp;&nbsp; Maior número com n bits = 2<sup>n</sup> − 1</div>
+
+  <div class="example">
+    <div class="ex-h"><b>Exemplo 1.1.</b> Quantos valores diferentes se representam com um byte? Qual é o maior?</div>
+    <p>Um byte tem 8 bits: 2<sup>8</sup> = 256 combinações, de 0 a 255. O maior valor é 1111 1111<sub>2</sub> = 255.</p>
+  </div>
+
+  <div class="widget" id="w-nbits">
+    <div class="w-h">Calculadora: quantas combinações com n bits?</div>
+    <div class="row"><label>n = <input type="number" id="nbits" min="1" max="64" value="8" style="width:90px"></label></div>
+    <div class="out" id="nbitsOut"></div>
+  </div>
+
+  <h3 id="s1-4">1.4 Onde se usam os circuitos lógicos</h3>
+  <ul>
+    <li><b>Computação:</b> processadores, memórias, placas gráficas.</li>
+    <li><b>Automação:</b> PLC, comando de motores, sensores de fim de curso, sistemas de alarme.</li>
+    <li><b>Eletrónica de consumo:</b> relógios, calculadoras, televisores, telemóveis.</li>
+    <li><b>Comunicações:</b> codificação e transmissão de dados, redes, Wi-Fi.</li>
+    <li><b>Automóvel:</b> unidades de controlo do motor, ABS, painel de instrumentos.</li>
+  </ul>
+  <p>Nesta UC vamos do mais simples ao mais completo: primeiro a forma de representar números (Capítulos 2 a 4), depois a matemática dos circuitos lógicos (Capítulos 5 a 8) e por fim o desenho, a simulação e a montagem (Capítulos 9 e 10).</p>
+
+  <h4 class="ex-title" id="ex1">Exercícios do Capítulo 1</h4>
+  <ol class="ex-list" data-set="ex1">
+    <li class="ex-item">Explique a diferença entre um sinal analógico e um sinal digital. Dê dois exemplos de cada.
+    </li>
+    <li class="ex-item">Porque é que os sistemas digitais usam o sistema binário?
+    </li>
+    <li class="ex-item">Quantos bits tem um nibble? E um byte? Quantos nibbles há num byte?
+    </li>
+    <li class="ex-item">Quantas combinações diferentes se obtêm com 4 bits? E com 10 bits?
+    </li>
+    <li class="ex-item">Qual é o maior número que se representa com 12 bits?
+    </li>
+    <li class="ex-item">Numa entrada TTL de 5 V aplicam-se 0,4 V, 3,5 V e 1,5 V. Qual é o nível lógico lido em cada caso?
+    </li>
+  </ol>
+
+  <div class="done-row"><button class="done-btn" data-done="cap1">Marcar capítulo como estudado</button></div>
+</section>
+
+<!-- =====================================================
+     CAPÍTULO 2
+     ===================================================== -->
+<section class="chapter" id="cap2" data-track="cap2">
+  <h2><span class="num">Capítulo 2</span> – Sistemas de numeração</h2>
+  <p>Um sistema de numeração é um conjunto de símbolos e regras para representar quantidades. Usamos algarismos (os símbolos) para escrever números, e o valor de cada algarismo depende da posição que ocupa. Neste capítulo estudam-se os quatro sistemas usados em eletrónica e programação – decimal, binário, octal e hexadecimal – e as conversões entre eles.</p>
+
+  <h3 id="s2-1">2.1 Sistemas de numeração posicionais</h3>
+  <p>Um sistema de numeração posicional representa quantidades através de um conjunto de algarismos e de uma <b>base</b>, que é o número de algarismos disponíveis. O valor de cada algarismo é multiplicado pela base elevada à potência correspondente à sua posição: é o <b>peso posicional</b>.</p>
+  <div class="box idea"><b>A ideia central: posição + valor = número.</b> O mesmo algarismo vale coisas diferentes consoante o sítio onde está: o 4 em 241 vale 40, mas em 423 vale 400.</div>
+  <p>As posições contam-se a partir da direita, começando em 0. Como qualquer número diferente de zero elevado a 0 é igual a 1 (10<sup>0</sup> = 1, 2<sup>0</sup> = 1, 16<sup>0</sup> = 1), o algarismo da direita vale sempre o seu próprio valor.</p>
+
+  <div class="example">
+    <div class="ex-h"><b>Exemplo 2.1.</b> Porque é que 348 vale 348?</div>
+    <p>348 = 3 × 100 + 4 × 10 + 8 × 1 = 3 × 10<sup>2</sup> + 4 × 10<sup>1</sup> + 8 × 10<sup>0</sup>. Cada posição vale 10 vezes a posição anterior.</p>
+  </div>
+
+  <div class="widget" id="w-pos">
+    <div class="w-h">Explorador de pesos posicionais <small>(Figura 2, versão interativa)</small></div>
+    <div class="row">
+      <label>Número <input type="text" class="mono" id="posNum" value="348" style="width:150px"></label>
+      <label>Base <select id="posBase"><option value="10" selected>10 (decimal)</option><option value="2">2 (binário)</option><option value="8">8 (octal)</option><option value="16">16 (hexadecimal)</option></select></label>
+    </div>
+    <div class="pos-grid" id="posGrid"></div>
+    <div class="out" id="posOut" style="text-align:center"></div>
+    <div class="err" id="posErr"></div>
+  </div>
+
+  <p>A regra é a mesma para qualquer base <i>b</i>. Um número com algarismos d<sub>n−1</sub> … d<sub>1</sub> d<sub>0</sub> vale:</p>
+  <div class="formula">N = d<sub>n−1</sub> × b<sup>n−1</sup> + … + d<sub>1</sub> × b<sup>1</sup> + d<sub>0</sub> × b<sup>0</sup></div>
+  <p>Uma base <i>b</i> usa exatamente <i>b</i> algarismos, de 0 até b − 1. Por isso não existe um algarismo com o valor da própria base: em decimal não há algarismo para 10, em binário não há algarismo para 2.</p>
+
+  <h3 id="s2-2">2.2 Os sistemas decimal, binário, octal e hexadecimal</h3>
+  <p>O sistema mais usado pelas pessoas é o decimal. Na eletrónica digital e na programação usam-se também o binário, o octal e o hexadecimal. Saber passar de uma representação para outra é indispensável para trabalhar com eletrónica e programação.</p>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Sistema</th><th>Base</th><th>Algarismos</th><th>Onde se usa</th></tr></thead>
+    <tbody>
+      <tr><td>Decimal</td><td>10</td><td class="mono">0123456789</td><td>No dia a dia</td></tr>
+      <tr><td>Binário</td><td>2</td><td class="mono">01</td><td>Dentro de todos os circuitos digitais</td></tr>
+      <tr><td>Octal</td><td>8</td><td class="mono">01234567</td><td>Permissões de ficheiros (Linux), sistemas antigos</td></tr>
+      <tr><td>Hexadecimal</td><td>16</td><td class="mono">0123456789ABCDEF</td><td>Endereços de memória, cores, programação de microcontroladores</td></tr>
+    </tbody>
+  </table></div>
+
+  <p><b>Sistema decimal (base 10).</b> Usa 10 algarismos: 0, 1, 2, 3, 4, 5, 6, 7, 8 e 9. Para formar um número associam-se algarismos, e cada posição tem como peso uma potência de 10: unidades, dezenas, centenas, milhares…</p>
+  <div class="tblwrap"><table class="center">
+    <thead><tr><th>Posição</th><th>3</th><th>2</th><th>1</th><th>0</th></tr></thead>
+    <tbody>
+      <tr><td><b>Peso</b></td><td>10<sup>3</sup> = 1000</td><td>10<sup>2</sup> = 100</td><td>10<sup>1</sup> = 10</td><td>10<sup>0</sup> = 1</td></tr>
+      <tr><td><b>Nome</b></td><td>milhares</td><td>centenas</td><td>dezenas</td><td>unidades</td></tr>
+    </tbody>
+  </table></div>
+
+  <p><b>Sistema binário (base 2).</b> Usa apenas dois algarismos: 0 e 1. É o sistema usado para representar valores em sistemas digitais. Os pesos das posições são potências de 2: 1, 2, 4, 8, 16, 32, 64, 128…</p>
+  <p><b>Como ler um número binário?</b> Comece pela direita: as posições valem 1, 2, 4, 8… Somam-se os pesos das posições onde está um 1.</p>
+
+  <div class="widget" id="w-bits">
+    <div class="w-h">Leitura de um número binário <small>(Figura 3 – clique nos bits para os ligar/desligar)</small></div>
+    <div class="bits" id="bitRow"></div>
+    <div class="out" id="bitSum" style="text-align:center"></div>
+    <div class="readouts">
+      <div><span>Binário</span><b id="bBin"></b></div>
+      <div><span>Decimal</span><b id="bDec"></b></div>
+      <div><span>Octal</span><b id="bOct"></b></div>
+      <div><span>Hexadecimal</span><b id="bHex"></b></div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn ghost" id="bitClear">Limpar</button>
+      <button class="btn ghost" id="bitAll">Todos a 1</button>
+      <button class="btn ghost" id="bitRand">Aleatório</button>
+    </div>
+  </div>
+
+  <div class="example">
+    <div class="ex-h"><b>Exemplo 2.2.</b> Quanto vale 110<sub>2</sub> em decimal?</div>
+    <p>110<sub>2</sub> = 1 × 2<sup>2</sup> + 1 × 2<sup>1</sup> + 0 × 2<sup>0</sup> = 4 + 2 + 0 = <b>6</b>.</p>
+  </div>
+  <div class="box tip"><b>Dica:</b> memorize as potências de 2 até 2<sup>8</sup>: 1, 2, 4, 8, 16, 32, 64, 128, 256. Com elas faz quase todas as conversões de cabeça.</div>
+
+  <p><b>Sistema octal (base 8).</b> Usa 8 algarismos: 0, 1, 2, 3, 4, 5, 6 e 7. Os pesos das posições são potências de 8: 1, 8, 64, 512…</p>
+  <div class="example">
+    <div class="ex-h"><b>Exemplo 2.3.</b> O algarismo 9 pode aparecer no sistema octal?</div>
+    <p>Não. O octal é de base 8 e usa apenas os algarismos de 0 a 7. O nove escreve-se 11<sub>8</sub> (1 × 8 + 1).</p>
+  </div>
+
+  <p><b>Sistema hexadecimal (base 16).</b> Usa 16 algarismos: 0 a 9 e as letras A, B, C, D, E e F. Os pesos das posições são potências de 16: 1, 16, 256, 4096…</p>
+  <div class="tblwrap"><table class="center">
+    <thead><tr><th>Hexadecimal</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr></thead>
+    <tbody><tr><td><b>Decimal</b></td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td></tr></tbody>
+  </table></div>
+  <p>Assim, F é o maior algarismo do hexadecimal e vale 15, tal como 9 é o maior algarismo do decimal. Há quatro ideias a reter:</p>
+  <ul>
+    <li><b>Não existe um algarismo para 16.</b> O valor 16 escreve-se 10<sub>16</sub> (1 × 16 + 0).</li>
+    <li><b>O valor depende da posição.</b> Um F sozinho vale 15, mas em F0<sub>16</sub> vale 15 × 16 = 240. Já FF<sub>16</sub> vale 15 × 16 + 15 = 255.</li>
+    <li><b>A relação com o binário é direta.</b> Cada algarismo hexadecimal corresponde a exatamente 4 bits, e F = 1111. Por isso FF<sub>16</sub> = 1111 1111<sub>2</sub> = 255, o maior valor de um byte. É por isso que o hexadecimal aparece tanto em computação, por exemplo nas cores (#FFFFFF é o branco) e nos endereços de memória.</li>
+    <li><b>Maiúsculas e minúsculas são equivalentes:</b> f e F valem o mesmo.</li>
+  </ul>
+
+  <div class="example">
+    <div class="ex-h"><b>Exemplo 2.4.</b> Na cor #FF8000 (laranja), quanto valem as componentes vermelha, verde e azul?</div>
+    <p>Cada componente é um byte (2 algarismos hexadecimais). R = FF<sub>16</sub> = 255; G = 80<sub>16</sub> = 8 × 16 = 128; B = 00<sub>16</sub> = 0.</p>
+  </div>
+
+  <div class="widget" id="w-color">
+    <div class="w-h">Atividade: cores em hexadecimal</div>
+    <div class="row" style="align-items:stretch">
+      <div class="swatch" id="swatch"></div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <label>Código <input type="text" class="mono" id="colHex" value="#FF8000" style="width:130px" maxlength="7"></label>
+        <label>ou escolha <input type="color" id="colPick" value="#ff8000" style="height:36px;width:60px;border:none;background:none"></label>
+      </div>
+      <div class="rgb" id="rgbOut"></div>
+    </div>
+    <div class="err" id="colErr"></div>
+  </div>
+
+  <h3 id="s2-3">2.3 Conversões entre bases</h3>
+  <p>Nesta secção aprende-se a converter um número inteiro entre as bases 2, 8, 10 e 16, a escolher o método mais rápido para cada caso e a verificar o resultado fazendo a conversão inversa. A Figura 4 resume os métodos: o binário é a “ponte” entre o octal e o hexadecimal.</p>
+
+  <figure class="map">
+    <svg viewBox="0 0 560 330" role="img" aria-label="Mapa das conversões entre bases">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker>
+      </defs>
+      <g stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#ah)" marker-start="url(#ah)">
+        <line x1="280" y1="66" x2="280" y2="134"/>
+        <line x1="225" y1="180" x2="135" y2="250"/>
+        <line x1="335" y1="180" x2="425" y2="250"/>
+        <line x1="170" y1="282" x2="390" y2="282" stroke-dasharray="6 5"/>
+      </g>
+      <g font-family="Segoe UI,system-ui,sans-serif" font-size="12.5" fill="var(--muted)">
+        <text x="292" y="92">soma dos pesos ↑</text>
+        <text x="292" y="110">divisões por 2 ↓</text>
+        <text x="80" y="210" text-anchor="middle">grupos de 3 bits</text>
+        <text x="480" y="210" text-anchor="middle">grupos de 4 bits</text>
+        <text x="280" y="306" text-anchor="middle">passar pelo binário</text>
+        <text x="280" y="20" text-anchor="middle" font-size="11.5">qualquer base → decimal: soma dos pesos · decimal → base b: divisões por b</text>
+      </g>
+      <g class="node" data-go="#m-sum"><rect x="205" y="28" width="150" height="38" rx="8" fill="var(--paper)" stroke="var(--red)" stroke-width="2.5"/><text x="280" y="52" text-anchor="middle" font-weight="700" fill="var(--ink)" font-size="15">Decimal (10)</text></g>
+      <g class="node" data-go="#m-div"><rect x="205" y="136" width="150" height="42" rx="8" fill="var(--navy)" stroke="var(--navy)" stroke-width="2.5"/><text x="280" y="162" text-anchor="middle" font-weight="700" fill="var(--paper)" font-size="15">Binário (2)</text></g>
+      <g class="node" data-go="#m-oct"><rect x="30" y="252" width="140" height="40" rx="8" fill="var(--paper)" stroke="var(--blue)" stroke-width="2.5"/><text x="100" y="277" text-anchor="middle" font-weight="700" fill="var(--ink)" font-size="15">Octal (8)</text></g>
+      <g class="node" data-go="#m-hex"><rect x="390" y="252" width="140" height="40" rx="8" fill="var(--paper)" stroke="var(--purple)" stroke-width="2.5"/><text x="460" y="277" text-anchor="middle" font-weight="700" fill="var(--ink)" font-size="15">Hexadecimal (16)</text></g>
+    </svg>
+    <figcaption>Figura 4 – Mapa das conversões entre bases (clique numa base para ir ao método)</figcaption>
+  </figure>
+
+  <p id="m-sum"><b>Qualquer base → decimal: soma dos pesos.</b> Multiplica-se cada algarismo pelo peso da sua posição (base elevada à posição) e somam-se os resultados.</p>
+  <div class="example">
+    <div class="ex-h"><b>Exemplo 2.5.</b> Converta 10110<sub>2</sub>, 157<sub>8</sub> e 2F<sub>16</sub> para decimal.</div>
+    <div class="tblwrap"><table>
+      <thead><tr><th>Número</th><th>Soma dos pesos</th><th>Resultado</th></tr></thead>
+      <tbody>
+        <tr><td>10110<sub>2</sub></td><td>1×2<sup>4</sup> + 0×2<sup>3</sup> + 1×2<sup>2</sup> + 1×2<sup>1</sup> + 0×2<sup>0</sup> = 16 + 0 + 4 + 2 + 0</td><td><b>22<sub>10</sub></b></td></tr>
+        <tr><td>157<sub>8</sub></td><td>1×8<sup>2</sup> + 5×8<sup>1</sup> + 7×8<sup>0</sup> = 64 + 40 + 7</td><td><b>111<sub>10</sub></b></td></tr>
+        <tr><td>2F<sub>16</sub></td><td>2×16<sup>1</sup> + F(15)×16<sup>0</sup> = 32 + 15</td><td><b>47<sub>10</sub></b></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="box warn"><b>Atenção:</b> em hexadecimal, antes de multiplicar substitua as letras pelo seu valor: A = 10, B = 11, C = 12, D = 13, E = 14, F = 15.</div>
+
+  <p id="m-div"><b>Decimal → binário: divisões sucessivas por 2.</b> Divide-se o número por 2, depois o quociente por 2, e assim sucessivamente até o quociente ser 0. O resultado lê-se nos <b>restos, de baixo para cima</b>: o primeiro resto é o LSB e o último é o MSB.</p>
+  <div class="example">
+    <div class="ex-h"><b>Exemplo 2.6.</b> Converta 22<sub>10</sub> para binário.</div>
+    <div class="tblwrap"><table class="center" style="max-width:460px;margin:auto">
+      <thead><tr><th>Divisão</th><th>Quociente</th><th>Resto</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>22 ÷ 2</td><td>11</td><td>0</td><td>← LSB</td></tr>
+        <tr><td>11 ÷ 2</td><td>5</td><td>1</td><td></td></tr>
+        <tr><td>5 ÷ 2</td><td>2</td><td>1</td><td></td></tr>
+        <tr><td>2 ÷ 2</td><td>1</td><td>0</td><td></td></tr>
+        <tr><td>1 ÷ 2</td><td>0</td><td>1</td><td>← MSB</td></tr>
+      </tbody>
+    </table></div>
+    <p>Lendo os restos de baixo para cima: 22<sub>10</sub> = <b>10110<sub>2</sub></b>. Verificação: 16 + 4 + 2 = 22 ✓.</p>
+  </div>
+
+  <p><b>Decimal → octal e hexadecimal: o mesmo método, outro divisor.</b> Para octal divide-se por 8; para hexadecimal divide-se por 16. Em hexadecimal, um resto entre 10 e 15 escreve-se com a letra correspondente (13 → D).</p>
+  <div class="example">
+    <div class="ex-h"><b>Exemplo 2.7.</b> Converta 111<sub>10</sub> para octal e 470<sub>10</sub> para hexadecimal.</div>
+    <div class="row" style="align-items:flex-start;justify-content:center;gap:24px">
+      <table class="center" style="width:auto"><thead><tr><th>Divisão</th><th>Quociente</th><th>Resto</th></tr></thead>
+        <tbody><tr><td>111 ÷ 8</td><td>13</td><td>7</td></tr><tr><td>13 ÷ 8</td><td>1</td><td>5</td></tr><tr><td>1 ÷ 8</td><td>0</td><td>1</td></tr></tbody></table>
+      <table class="center" style="width:auto"><thead><tr><th>Divisão</th><th>Quociente</th><th>Resto</th></tr></thead>
+        <tbody><tr><td>470 ÷ 16</td><td>29</td><td>6</td></tr><tr><td>29 ÷ 16</td><td>1</td><td>13 → D</td></tr><tr><td>1 ÷ 16</td><td>0</td><td>1</td></tr></tbody></table>
+    </div>
+    <p>Resultados: 111<sub>10</sub> = <b>157<sub>8</sub></b> e 470<sub>10</sub> = <b>1D6<sub>16</sub></b>. Verificação: 1 × 256 + 13 × 16 + 6 = 256 + 208 + 6 = 470 ✓.</p>
+  </div>
+
+  <div class="widget" id="w-div">
+    <div class="w-h">Atividade: divisões sucessivas passo a passo</div>
+    <div class="row">
+      <label>Número decimal <input type="number" id="divN" value="22" min="0" style="width:120px"></label>
+      <label>Converter para base <select id="divB"><option value="2">2</option><option value="8">8</option><option value="16">16</option></select></label>
+      <button class="btn" id="divStep">Passo seguinte</button>
+      <button class="btn ghost" id="divAll">Mostrar tudo</button>
+    </div>
+    <div class="tblwrap"><table class="center steps" style="max-width:520px;margin:14px auto 0">
+      <thead><tr><th>Divisão</th><th>Quociente</th><th>Resto</th><th></th></tr></thead>
+      <tbody id="divBody"></tbody>
+    </table></div>
+    <div class="out" id="divOut" style="text-align:center"></div>
+    <div class="err" id="divErr"></div>
+  </div>
+
+  <p id="m-oct"><b>Binário ⇄ octal: grupos de 3 bits.</b> Como 8 = 2<sup>3</sup>, cada algarismo octal corresponde a exatamente 3 bits.</p>
+  <div class="tblwrap"><table class="center">
+    <thead><tr><th>Octal</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead>
+    <tbody><tr class="mono"><td><b>Binário</b></td><td>000</td><td>001</td><td>010</td><td>011</td><td>100</td><td>101</td><td>110</td><td>111</td></tr></tbody>
+  </table></div>
+  <ul>
+    <li><b>Binário → octal:</b> agrupar os bits de 3 em 3 a partir da direita (completando com zeros à esquerda, se necessário) e substituir cada grupo pelo seu algarismo octal.</li>
+    <li><b>Octal → binário:</b> substituir cada algarismo octal pelos seus 3 bits.</li>
+  </ul>
+  <div class="example">
+    <div class="ex-h"><b>Exemplo 2.8.</b> Converta 101110<sub>2</sub> para octal e 53<sub>8</sub> para binário.</div>
+    <p>101110<sub>2</sub> → 101 | 110 → 5 | 6 → <b>56<sub>8</sub></b>. Verificação: 101110<sub>2</sub> = 32 + 8 + 4 + 2 = 46 e 56<sub>8</sub> = 5 × 8 + 6 = 46 ✓.</p>
+    <p>53<sub>8</sub> → 5 = 101, 3 = 011 → <b>101011<sub>2</sub></b>.</p>
+  </div>
+
+  <p id="m-hex"><b>Binário ⇄ hexadecimal: grupos de 4 bits.</b> Como 16 = 2<sup>4</sup>, cada algarismo hexadecimal corresponde a exatamente 4 bits (um nibble).</p>
+  <div class="tblwrap"><table class="center">
+    <thead><tr><th>Hex</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead>
+    <tbody><tr class="mono"><td><b>Bin</b></td><td>0000</td><td>0001</td><td>0010</td><td>0011</td><td>0100</td><td>0101</td><td>0110</td><td>0111</td></tr></tbody>
+    <thead><tr><th>Hex</th><th>8</th><th>9</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr></thead>
+    <tbody><tr class="mono"><td><b>Bin</b></td><td>1000</td><td>1001</td><td>1010</td><td>1011</td><td>1100</td><td>1101</td><td>1110</td><td>1111</td></tr></tbody>
+  </table></div>
+  <div class="example">
+    <div class="ex-h"><b>Exemplo 2.9.</b> Converta 101101110<sub>2</sub> para hexadecimal e 2F<sub>16</sub> para binário.</div>
+    <p>101101110<sub>2</sub> tem 9 bits: completa-se com zeros à esquerda até ter grupos de 4 → 0001 | 0110 | 1110 → 1 | 6 | E → <b>16E<sub>16</sub></b>.</p>
+    <p>2F<sub>16</sub> → 2 = 0010, F = 1111 → 0010 1111<sub>2</sub> = <b>101111<sub>2</sub></b> (os zeros à esquerda não contam).</p>
+  </div>
+
+  <div class="widget" id="w-grp">
+    <div class="w-h">Atividade: agrupar bits</div>
+    <div class="row">
+      <label>Binário <input type="text" class="mono" id="grpIn" value="101101110" style="width:220px"></label>
+      <label>Grupos de <select id="grpN"><option value="3">3 bits → octal</option><option value="4" selected>4 bits → hexadecimal</option></select></label>
+    </div>
+    <div class="groups" id="grpOut"></div>
+    <div class="out" id="grpRes" style="text-align:center"></div>
+    <div class="err" id="grpErr"></div>
+  </div>
+
+  <p><b>Octal ⇄ hexadecimal: o binário como ponte.</b> Não há uma relação direta entre 8 e 16, por isso passa-se pelo binário: cada algarismo octal dá 3 bits, reagrupam-se os bits em grupos de 4 a partir da direita e cada grupo dá um algarismo hexadecimal.</p>
+  <div class="example">
+    <div class="ex-h"><b>Exemplo 2.10.</b> Converta 157<sub>8</sub> para hexadecimal.</div>
+    <div class="bridge" id="bridgeStatic"></div>
+    <p style="text-align:center"><i style="color:var(--muted);font-size:13.5px">Figura 5 – Conversão de octal para hexadecimal usando o binário como ponte</i></p>
+    <p>Verificação: 157<sub>8</sub> = 64 + 40 + 7 = 111 e 6F<sub>16</sub> = 96 + 15 = 111. Os dois valem 111<sub>10</sub> ✓.</p>
+  </div>
+
+  <div class="widget" id="w-bridge">
+    <div class="w-h">Atividade: a ponte binária</div>
+    <div class="row">
+      <label>Número <input type="text" class="mono" id="brIn" value="236" style="width:140px"></label>
+      <label>Sentido <select id="brDir"><option value="8">octal → hexadecimal</option><option value="16">hexadecimal → octal</option></select></label>
+    </div>
+    <div class="bridge" id="brOut"></div>
+    <div class="err" id="brErr"></div>
+  </div>
+
+  <div class="box"><b>Verifique sempre.</b> Depois de uma conversão, faça a conversão inversa ou passe os dois números para decimal. Se os valores coincidirem, a conversão está certa.</div>
+
+  <div class="widget" id="w-conv">
+    <div class="w-h">Conversor universal <small>para verificar os seus resultados</small></div>
+    <div class="row">
+      <label>Valor <input type="text" class="mono" id="cvIn" value="2F" style="width:200px"></label>
+      <label>na base <select id="cvBase"><option value="2">2</option><option value="8">8</option><option value="10">10</option><option value="16" selected>16</option></select></label>
+    </div>
+    <div class="readouts" id="cvOut"></div>
+    <div class="err" id="cvErr"></div>
+  </div>
+
+  <h3 id="s2-4">2.4 Tabela de equivalências</h3>
+  <p>A tabela seguinte mostra os números de 0 a 16 nas quatro bases. Vale a pena conhecê-la de cor até 15: é a base de todas as conversões por grupos de bits.</p>
+  <div class="row"><button class="btn ghost" id="eqHide">Modo treino: esconder uma coluna</button><span class="ex-score" id="eqHint"></span></div>
+  <div class="tblwrap"><table class="center" id="eqTable">
+    <thead><tr><th>Decimal</th><th>Binário</th><th>Octal</th><th>Hexadecimal</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+
+  <h4 class="ex-title" id="ex2">Exercícios do Capítulo 2</h4>
+  <p><i>Now it's your turn!</i> Pense sempre na base e na posição, e verifique os resultados com a conversão inversa.</p>
+  <ol class="ex-list" data-set="ex2">
+    <li class="ex-item">No sistema decimal, qual é o valor do 5 em 352?</li>
+    <li class="ex-item">Que algarismos podem aparecer num número binário?</li>
+    <li class="ex-item">O número 8 pode aparecer no sistema octal? Justifique.</li>
+    <li class="ex-item">Quanto vale 101<sub>2</sub> no sistema decimal?</li>
+    <li class="ex-item">No hexadecimal, quanto vale a letra F?</li>
+    <li class="ex-item">Converta 11001<sub>2</sub> para decimal.</li>
+    <li class="ex-item">Converta 45<sub>10</sub> para binário.</li>
+    <li class="ex-item">Converta 3A<sub>16</sub> para decimal.</li>
+    <li class="ex-item">Converta 200<sub>10</sub> para hexadecimal.</li>
+    <li class="ex-item">Converta 11110101<sub>2</sub> para octal e para hexadecimal.</li>
+    <li class="ex-item">Converta 72<sub>8</sub> para binário e confirme o resultado em decimal.</li>
+    <li class="ex-item">Converta 1101101<sub>2</sub> para decimal.</li>
+    <li class="ex-item">Converta 100<sub>10</sub> para binário, octal e hexadecimal.</li>
+    <li class="ex-item">Converta 3FF<sub>16</sub> para decimal e para binário.</li>
+    <li class="ex-item">Converta 754<sub>8</sub> para hexadecimal, usando o binário como ponte.</li>
+    <li class="ex-item">Qual é o maior número que se escreve com 3 algarismos hexadecimais? Indique-o em hexadecimal e em decimal.</li>
+    <li class="ex-item">Uma cor é definida como #33CC99. Indique em decimal os valores de R, G e B.</li>
+  </ol>
+
+  <div class="done-row"><button class="done-btn" data-done="cap2">Marcar capítulo como estudado</button></div>
+</section>
+
+<!-- =====================================================
+     TREINO
+     ===================================================== -->
+<section class="chapter" id="treino" data-track="treino">
+  <h2>Treino de conversões</h2>
+  <p class="lead">Exercícios gerados ao acaso, sem fim. Escolha o tipo de conversão e a dificuldade; depois de responder, veja a resolução passo a passo.</p>
+  <div class="widget" style="background:var(--paper)">
+    <div class="row">
+      <label>Tipo <select id="drType">
+        <option value="mix">Misturado</option>
+        <option value="2-10">Binário → decimal</option>
+        <option value="10-2">Decimal → binário</option>
+        <option value="8-10">Octal → decimal</option>
+        <option value="10-8">Decimal → octal</option>
+        <option value="16-10">Hexadecimal → decimal</option>
+        <option value="10-16">Decimal → hexadecimal</option>
+        <option value="2-8">Binário → octal</option>
+        <option value="2-16">Binário → hexadecimal</option>
+        <option value="16-2">Hexadecimal → binário</option>
+        <option value="8-16">Octal → hexadecimal</option>
+      </select></label>
+      <label>Dificuldade <select id="drLvl"><option value="1">Fácil (até 31)</option><option value="2" selected>Médio (até 255)</option><option value="3">Difícil (até 4095)</option></select></label>
+    </div>
+    <div class="drill-q" id="drQ"></div>
+    <div class="row">
+      <input type="text" class="mono" id="drA" placeholder="resposta" style="width:200px" autocomplete="off">
+      <button class="btn" id="drCheck">Verificar</button>
+      <button class="btn ghost" id="drShow">Ver resolução</button>
+      <button class="btn ghost" id="drNext">Novo ▸</button>
+      <span class="drill-fb" id="drFb"></span>
+    </div>
+    <div class="drill-sol" id="drSol"></div>
+    <div class="drill-stats"><span>Certas: <b id="drOk">0</b></span><span>Tentadas: <b id="drTot">0</b></span><span>Sequência: <b id="drStreak">0</b></span><span>Melhor sequência: <b id="drBest">0</b></span><a href="#" id="drReset">repor</a></div>
+  </div>
+  <div class="done-row"><button class="done-btn" data-done="treino">Marcar treino como feito</button></div>
+</section>
+
+<!-- =====================================================
+     PRÓXIMOS CAPÍTULOS
+     ===================================================== -->
+<section class="chapter" id="proximos">
+  <h2>Capítulos 3 a 10 <span class="badge">em desenvolvimento</span></h2>
+  <p>Os capítulos seguintes serão desenvolvidos nas próximas versões, à medida que as aulas avançam.</p>
+  <div class="soon-grid">
+    <div class="soon-card"><div class="n">CAPÍTULO 3</div><h5>Aritmética binária</h5><p>Operações aritméticas em binário.</p></div>
+    <div class="soon-card"><div class="n">CAPÍTULO 4</div><h5>Códigos binários</h5><p>Principais códigos binários e a sua utilização.</p></div>
+    <div class="soon-card"><div class="n">CAPÍTULO 5</div><h5>Álgebra de Boole</h5><p>Postulados e teoremas.</p></div>
+    <div class="soon-card"><div class="n">CAPÍTULO 6</div><h5>Portas lógicas</h5><p>Símbolos e tabelas de verdade.</p></div>
+    <div class="soon-card"><div class="n">CAPÍTULO 7</div><h5>Tabelas de verdade e expressões lógicas</h5><p>Do circuito à tabela e à expressão, e vice-versa.</p></div>
+    <div class="soon-card"><div class="n">CAPÍTULO 8</div><h5>Simplificação de circuitos lógicos</h5><p>Simplificar circuitos lógicos.</p></div>
+    <div class="soon-card"><div class="n">CAPÍTULO 9</div><h5>Desenho e simulação de circuitos</h5><p>Desenhar e simular em software (Logisim-evolution).</p></div>
+    <div class="soon-card"><div class="n">CAPÍTULO 10</div><h5>Implementação em breadboard</h5><p>Montar e testar circuitos em placa de ensaio.</p></div>
+  </div>
+</section>
+
+<!-- =====================================================
+     FORMULÁRIO
+     ===================================================== -->
+<section class="chapter" id="formulario">
+  <h2>Formulário</h2>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Grandeza / método</th><th>Regra</th><th>Cap.</th></tr></thead>
+    <tbody>
+      <tr><td>N.º de combinações com n bits</td><td>2<sup>n</sup></td><td>1</td></tr>
+      <tr><td>Maior número com n bits</td><td>2<sup>n</sup> − 1</td><td>1</td></tr>
+      <tr><td>Valor de um número na base b</td><td>N = d<sub>n−1</sub> × b<sup>n−1</sup> + … + d<sub>1</sub> × b<sup>1</sup> + d<sub>0</sub> × b<sup>0</sup></td><td>2</td></tr>
+      <tr><td>Base b → decimal</td><td>Soma dos pesos (algarismo × b<sup>posição</sup>)</td><td>2</td></tr>
+      <tr><td>Decimal → base b</td><td>Divisões sucessivas por b; restos lidos de baixo para cima</td><td>2</td></tr>
+      <tr><td>Binário ⇄ octal</td><td>Grupos de 3 bits, a partir da direita</td><td>2</td></tr>
+      <tr><td>Binário ⇄ hexadecimal</td><td>Grupos de 4 bits, a partir da direita</td><td>2</td></tr>
+      <tr><td>Octal ⇄ hexadecimal</td><td>Passar pelo binário</td><td>2</td></tr>
+      <tr><td>Algarismos hexadecimais</td><td>A = 10, B = 11, C = 12, D = 13, E = 14, F = 15</td><td>2</td></tr>
+      <tr><td>Potências de 2</td><td>1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024</td><td>2</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- =====================================================
+     BIBLIOGRAFIA
+     ===================================================== -->
+<section class="chapter" id="bibliografia">
+  <h2>Bibliografia</h2>
+  <ul>
+    <li>Tocci, R., Widmer, N. e Moss, G. <i>Sistemas Digitais: Princípios e Aplicações</i>. Pearson. Capítulos 1 e 2.</li>
+    <li>Floyd, T. <i>Sistemas Digitais: Fundamentos e Aplicações</i>. Bookman. Capítulos 1 e 2.</li>
+    <li>Embarcados – Sistemas de numeração em eletrónica e Conversão entre sistemas de numeração (<a href="https://embarcados.com.br" target="_blank" rel="noopener">embarcados.com.br</a>).</li>
+    <li>Logisim-evolution – simulador de circuitos lógicos, de utilização gratuita (<a href="https://github.com/logisim-evolution/logisim-evolution" target="_blank" rel="noopener">github.com/logisim-evolution</a>).</li>
+    <li>Barbosa, G. <i>Apresentações da UC 0651: Sistemas de Numeração e Conversões entre Bases</i>, 2026.</li>
+  </ul>
+</section>
+
+<footer>Sebenta UC 0651 · Versão para alunos · Glauco Barbosa · Dezembro de 2026</footer>
+</div>
+</main>
+
+<script>
+(() => {
+"use strict";
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const DIG = "0123456789ABCDEF";
+const BASENAME = {2:"binário",8:"octal",10:"decimal",16:"hexadecimal"};
+const sub = (b) => `<sub>${b}</sub>`;
+const fmtPT = (n) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+
+/* ---------- armazenamento seguro ---------- */
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem("uc0651-alunos:"+k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem("uc0651-alunos:"+k, JSON.stringify(v)); }catch(e){} }
+};
+
+/* ---------- utilitários numéricos ---------- */
+function validFor(str, base){
+  if(!str) return false;
+  const ok = DIG.slice(0, base);
+  return [...str.toUpperCase()].every(c => ok.includes(c));
+}
+function parseBase(str, base){
+  let v = 0n; const B = BigInt(base);
+  for(const c of str.toUpperCase()) v = v*B + BigInt(DIG.indexOf(c));
+  return v;
+}
+const toBase = (v, base) => BigInt(v).toString(base).toUpperCase();
+function groupBits(bin, n){
+  const pad = (n - bin.length % n) % n;
+  const s = "0".repeat(pad) + bin;
+  const out = [];
+  for(let i=0;i<s.length;i+=n) out.push(s.slice(i,i+n));
+  return {groups: out, pad};
+}
+const cleanInput = (s) => s.trim().toUpperCase().replace(/\s+/g,"").replace(/^#/,"").replace(/^0X/,"").replace(/^0B/,"");
+const stripZeros = (s) => s.replace(/^0+(?=.)/, "");
+
+/* ---------- tema ---------- */
+const root = document.documentElement;
+const savedTheme = store.get("theme", null);
+if(savedTheme) root.dataset.theme = savedTheme;
+else if(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) root.dataset.theme = "dark";
+$("#themeBtn").onclick = () => { root.dataset.theme = root.dataset.theme==="dark" ? "light" : "dark"; store.set("theme", root.dataset.theme); };
+$("#printBtn").onclick = () => window.print();
+
+/* ---------- menu móvel ---------- */
+$("#menuBtn").onclick = () => document.body.classList.toggle("menu-open");
+$$("#toc a").forEach(a => a.addEventListener("click", () => document.body.classList.remove("menu-open")));
+
+/* ---------- barra de leitura + scrollspy ---------- */
+const tocLinks = $$("#toc a");
+const targets = tocLinks.map(a => document.getElementById(a.getAttribute("href").slice(1))).filter(Boolean);
+function onScroll(){
+  const h = document.documentElement;
+  const p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
+  $("#readbar").style.width = (p*100).toFixed(1) + "%";
+  let current = null;
+  for(const t of targets){ if(t.getBoundingClientRect().top < 120) current = t.id; }
+  tocLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#"+current));
+}
+addEventListener("scroll", onScroll, {passive:true}); onScroll();
+
+/* ---------- progresso ---------- */
+const tracked = $$("[data-track]").map(s => s.dataset.track);
+let done = store.get("done", {});
+function renderProgress(){
+  const n = tracked.filter(k => done[k]).length;
+  $("#progTxt").textContent = `${n} / ${tracked.length}`;
+  $("#progFill").style.width = (n/tracked.length*100) + "%";
+  $$("[data-done]").forEach(b => {
+    const on = !!done[b.dataset.done];
+    b.classList.toggle("on", on);
+    b.textContent = on ? "✓ Estudado" : (b.dataset.label || (b.dataset.label = b.textContent));
+  });
+  $$("#toc a[data-sec] .dot").forEach(d => d.classList.toggle("done", !!done[d.parentElement.dataset.sec]));
+}
+$$("[data-done]").forEach(b => { b.dataset.label = b.textContent; b.onclick = () => { done[b.dataset.done] = !done[b.dataset.done]; store.set("done", done); renderProgress(); }; });
+renderProgress();
+
+/* ---------- pesquisa ---------- */
+let searchTimer;
+$("#search").addEventListener("input", e => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => doSearch(e.target.value.trim()), 250);
+});
+$("#search").addEventListener("keydown", e => { if(e.key==="Enter"){ const m = $("mark"); if(m) m.scrollIntoView({behavior:"smooth",block:"center"}); }});
+function clearMarks(){ $$("mark[data-s]").forEach(m => { const t = document.createTextNode(m.textContent); m.replaceWith(t); t.parentNode.normalize(); }); }
+function doSearch(q){
+  clearMarks();
+  if(q.length < 3) return;
+  const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"), "gi");
+  const walker = document.createTreeWalker($("main"), NodeFilter.SHOW_TEXT, {
+    acceptNode: n => (n.parentElement.closest("script,style,.widget,svg,input,select,.sol") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT)
+  });
+  const nodes = []; while(walker.nextNode()) nodes.push(walker.currentNode);
+  let first = null;
+  for(const n of nodes){
+    if(!re.test(n.nodeValue)) continue; re.lastIndex = 0;
+    const frag = document.createDocumentFragment(); let last = 0;
+    n.nodeValue.replace(re, (m, idx) => {
+      frag.appendChild(document.createTextNode(n.nodeValue.slice(last, idx)));
+      const mk = document.createElement("mark"); mk.dataset.s = 1; mk.textContent = m; frag.appendChild(mk);
+      if(!first) first = mk; last = idx + m.length;
+    });
+    frag.appendChild(document.createTextNode(n.nodeValue.slice(last)));
+    n.replaceWith(frag);
+  }
+  if(first) first.scrollIntoView({behavior:"smooth", block:"center"});
+}
+
+/* ---------- Figura 1: onda analógica ---------- */
+(() => {
+  let d = "M26 100";
+  for(let x=0; x<=272; x+=2){ const y = 100 - 55*Math.sin(x/272*2*Math.PI*1.6) * (0.75 + 0.25*Math.sin(x/40)); d += ` L${26+x} ${y.toFixed(1)}`; }
+  $("#sinePath").setAttribute("d", d);
+})();
+
+/* ---------- TTL ---------- */
+(() => {
+  const r = $("#ttlRange");
+  function upd(){
+    const v = parseFloat(r.value);
+    $("#ttlV").textContent = v.toFixed(1).replace(".", ",") + " V";
+    $("#ttlMarker").style.left = `calc(${v/5*100}% - 1.5px)`;
+    let t, c;
+    if(v <= 0.8){ t = "Lido como 0 (LOW)"; c = "var(--blue)"; }
+    else if(v < 2.0){ t = "Nível indefinido – um circuito bem projetado nunca usa esta zona"; c = "var(--muted)"; }
+    else { t = "Lido como 1 (HIGH)"; c = "var(--purple)"; }
+    const o = $("#ttlOut"); o.textContent = t; o.style.color = c;
+  }
+  r.addEventListener("input", upd); upd();
+})();
+
+/* ---------- n bits ---------- */
+(() => {
+  const i = $("#nbits");
+  function upd(){
+    const n = Math.max(1, Math.min(64, parseInt(i.value)||1));
+    const c = 2n ** BigInt(n);
+    $("#nbitsOut").innerHTML = `Combinações: 2<sup>${n}</sup> = <b>${fmtPT(c)}</b><br>Gama de valores: 0 a 2<sup>${n}</sup> − 1 = <b>${fmtPT(c-1n)}</b><br>Maior número: <b>${"1".repeat(n)}${sub(2)}</b>`;
+  }
+  i.addEventListener("input", upd); upd();
+})();
+
+/* ---------- pesos posicionais ---------- */
+(() => {
+  const inp = $("#posNum"), sel = $("#posBase");
+  function upd(){
+    const b = +sel.value, s = cleanInput(inp.value);
+    $("#posErr").textContent = ""; $("#posGrid").innerHTML = ""; $("#posOut").innerHTML = "";
+    if(!s) return;
+    if(!validFor(s, b)){ $("#posErr").textContent = `Algarismo inválido para a base ${b}: só pode usar ${DIG.slice(0,b).split("").join(", ")}.`; return; }
+    const n = s.length; let terms = [], vals = [];
+    [...s].forEach((c, i) => {
+      const p = n-1-i, w = BigInt(b) ** BigInt(p), dv = DIG.indexOf(c), pr = BigInt(dv)*w;
+      const cell = document.createElement("div"); cell.className = "pos-cell";
+      cell.innerHTML = `<div class="d">${c}</div><div class="p">posição ${p}</div><div class="wt">${b}<sup>${p}</sup> = ${fmtPT(w)}</div><div class="pr">${dv} × ${fmtPT(w)} = ${fmtPT(pr)}</div>`;
+      $("#posGrid").appendChild(cell);
+      terms.push(`${c}${dv>9?`(${dv})`:""}×${b}<sup>${p}</sup>`); vals.push(fmtPT(pr));
+    });
+    $("#posOut").innerHTML = `${s}${sub(b)} = ${terms.join(" + ")}<br>= ${vals.join(" + ")} = <b>${fmtPT(parseBase(s,b))}${sub(10)}</b>`;
+  }
+  inp.addEventListener("input", upd); sel.addEventListener("change", upd); upd();
+})();
+
+/* ---------- bits clicáveis ---------- */
+(() => {
+  const row = $("#bitRow"); let bits = [0,0,0,1,0,1,1,0];
+  function render(){
+    row.innerHTML = "";
+    bits.forEach((v, i) => {
+      if(i === 4){ const g = document.createElement("div"); g.className = "nibgap"; row.appendChild(g); }
+      const col = document.createElement("div"); col.className = "bitcol";
+      const w = 2 ** (7-i);
+      col.innerHTML = `<span class="w">2<sup>${7-i}</sup></span><button class="bitbtn ${v?"on":""}" aria-label="bit de peso ${w}">${v}</button><span class="w">${w}</span>`;
+      col.querySelector("button").onclick = () => { bits[i] ^= 1; render(); };
+      row.appendChild(col);
+    });
+    const val = bits.reduce((a, b) => a*2 + b, 0);
+    const parts = bits.map((v,i) => v ? 2 ** (7-i) : null).filter(x => x !== null);
+    $("#bitSum").innerHTML = parts.length ? `${parts.join(" + ")} = <b>${val}</b>` : "Nenhum bit a 1 → 0";
+    $("#bBin").textContent = bits.slice(0,4).join("") + " " + bits.slice(4).join("");
+    $("#bDec").textContent = val;
+    $("#bOct").textContent = val.toString(8);
+    $("#bHex").textContent = val.toString(16).toUpperCase().padStart(2,"0");
+  }
+  $("#bitClear").onclick = () => { bits = bits.map(() => 0); render(); };
+  $("#bitAll").onclick = () => { bits = bits.map(() => 1); render(); };
+  $("#bitRand").onclick = () => { bits = bits.map(() => Math.random() < .5 ? 1 : 0); render(); };
+  render();
+})();
+
+/* ---------- cores ---------- */
+(() => {
+  const t = $("#colHex"), p = $("#colPick");
+  function upd(src){
+    let h = cleanInput(t.value);
+    if(src === "pick"){ h = p.value.slice(1).toUpperCase(); t.value = "#" + h; }
+    $("#colErr").textContent = "";
+    if(!/^[0-9A-F]{6}$/.test(h)){ $("#colErr").textContent = "Escreva 6 algarismos hexadecimais, por exemplo #FF8000."; return; }
+    p.value = "#" + h.toLowerCase();
+    $("#swatch").style.background = "#" + h;
+    const names = ["R (vermelho)","G (verde)","B (azul)"];
+    $("#rgbOut").innerHTML = [0,2,4].map((k, i) => {
+      const pair = h.slice(k, k+2), a = DIG.indexOf(pair[0]), b = DIG.indexOf(pair[1]);
+      return `<div>${names[i]}<b>${a*16+b}</b>${pair}${sub(16)} = ${a}×16 + ${b}</div>`;
+    }).join("");
+  }
+  t.addEventListener("input", () => upd("text")); p.addEventListener("input", () => upd("pick")); upd("text");
+})();
+
+/* ---------- mapa clicável ---------- */
+$$(".map .node").forEach(n => n.addEventListener("click", () => $(n.dataset.go).scrollIntoView({behavior:"smooth", block:"center"})));
+
+/* ---------- divisões sucessivas ---------- */
+(() => {
+  let steps = [], shown = 0, base = 2;
+  function build(){
+    const n = parseInt($("#divN").value); base = +$("#divB").value;
+    $("#divErr").textContent = ""; steps = []; shown = 0;
+    $("#divBody").innerHTML = ""; $("#divOut").innerHTML = "";
+    if(isNaN(n) || n < 0){ $("#divErr").textContent = "Escreva um número inteiro não negativo."; return false; }
+    if(n > 1e12){ $("#divErr").textContent = "Use um número mais pequeno (até 10¹²)."; return false; }
+    if(n === 0){ steps = [{n:0,q:0,r:0}]; return true; }
+    let x = n;
+    while(x > 0){ steps.push({n:x, q:Math.floor(x/base), r:x%base}); x = Math.floor(x/base); }
+    return true;
+  }
+  function render(){
+    const body = $("#divBody"); body.innerHTML = "";
+    steps.slice(0, shown).forEach((s, i) => {
+      const tr = document.createElement("tr"); if(i === shown-1) tr.className = "new";
+      const rl = s.r > 9 ? `${s.r} → ${DIG[s.r]}` : s.r;
+      const tag = steps.length === 1 ? "" : i === 0 ? "← LSB" : (i === steps.length-1 && shown === steps.length) ? "← MSB" : "";
+      tr.innerHTML = `<td>${s.n} ÷ ${base}</td><td>${s.q}</td><td class="${shown===steps.length?"hl":""}">${rl}</td><td>${tag}</td>`;
+      body.appendChild(tr);
+    });
+    if(shown === steps.length && steps.length){
+      const n = parseInt($("#divN").value);
+      const res = steps.map(s => DIG[s.r]).reverse().join("");
+      $("#divOut").innerHTML = `Quociente 0 → parar. Lendo os restos <span class="readup">de baixo para cima ↑</span>: ${n}${sub(10)} = <b>${res}${sub(base)}</b>`;
+      $("#divStep").textContent = "Recomeçar";
+    } else {
+      $("#divOut").innerHTML = shown ? `Próximo passo: dividir o quociente ${steps[shown-1].q} por ${base}.` : "";
+      $("#divStep").textContent = "Passo seguinte";
+    }
+  }
+  $("#divStep").onclick = () => {
+    if(!steps.length || shown === steps.length){ if(!build()) return; }
+    shown++; render();
+  };
+  $("#divAll").onclick = () => { if(!build()) return; shown = steps.length; render(); };
+  ["#divN","#divB"].forEach(s => $(s).addEventListener("input", () => { steps = []; shown = 0; $("#divBody").innerHTML = ""; $("#divOut").innerHTML = ""; $("#divStep").textContent = "Passo seguinte"; }));
+})();
+
+/* ---------- agrupar bits ---------- */
+(() => {
+  function upd(){
+    const s = cleanInput($("#grpIn").value), n = +$("#grpN").value;
+    $("#grpErr").textContent = ""; $("#grpOut").innerHTML = ""; $("#grpRes").innerHTML = "";
+    if(!s) return;
+    if(!validFor(s, 2)){ $("#grpErr").textContent = "Um número binário só tem 0 e 1."; return; }
+    const {groups, pad} = groupBits(s, n);
+    let res = "";
+    groups.forEach((g, i) => {
+      const d = DIG[parseInt(g, 2)]; res += d;
+      const shownBits = i === 0 && pad ? `<span class="pad">${g.slice(0,pad)}</span>${g.slice(pad)}` : g;
+      const el = document.createElement("div"); el.className = "grp";
+      el.innerHTML = `<div class="g-bits">${shownBits}</div><div class="g-dig">${d}</div>`;
+      $("#grpOut").appendChild(el);
+    });
+    const b = n === 3 ? 8 : 16, out = stripZeros(res);
+    $("#grpRes").innerHTML = `${s}${sub(2)} = <b>${out}${sub(b)}</b>` + (pad ? ` <span style="color:var(--muted)">(${pad} zero${pad>1?"s":""} acrescentado${pad>1?"s":""} à esquerda)</span>` : "") + ` · verificação: ${parseBase(s,2)}${sub(10)}`;
+  }
+  $("#grpIn").addEventListener("input", upd); $("#grpN").addEventListener("change", upd); upd();
+})();
+
+/* ---------- ponte binária ---------- */
+function bridgeHTML(str, from){
+  const to = from === 8 ? 16 : 8, inN = from === 8 ? 3 : 4, outN = from === 8 ? 4 : 3;
+  const bitsByDigit = [...str].map(c => DIG.indexOf(c).toString(2).padStart(inN, "0"));
+  const all = bitsByDigit.join("");
+  const trimmed = stripZeros(all);
+  const {groups} = groupBits(trimmed, outN);
+  const res = stripZeros(groups.map(g => DIG[parseInt(g,2)]).join(""));
+  return {res, html: `
+    <div class="bx start">${str}${sub(from)}</div><div class="lbl">número de partida</div><div class="arr">▼</div>
+    <div class="bx">${bitsByDigit.join(" ")}</div><div class="lbl">cada algarismo ${BASENAME[from]} → ${inN} bits</div><div class="arr">▼</div>
+    <div class="bx">${groups.join(" ")}</div><div class="lbl">reagrupar em ${outN}, a partir da direita</div><div class="arr">▼</div>
+    <div class="bx end">${res}${sub(to)}</div><div class="lbl">cada grupo → 1 algarismo ${BASENAME[to]}</div>`};
+}
+$("#bridgeStatic").innerHTML = bridgeHTML("157", 8).html;
+(() => {
+  function upd(){
+    const s = cleanInput($("#brIn").value), b = +$("#brDir").value;
+    $("#brErr").textContent = ""; $("#brOut").innerHTML = "";
+    if(!s) return;
+    if(!validFor(s, b)){ $("#brErr").textContent = `Algarismo inválido para a base ${b}.`; return; }
+    const {res, html} = bridgeHTML(s, b);
+    $("#brOut").innerHTML = html + `<div class="lbl" style="margin-top:6px">verificação: os dois valem ${parseBase(s,b)}${sub(10)} ✓</div>`;
+  }
+  $("#brIn").addEventListener("input", upd); $("#brDir").addEventListener("change", upd); upd();
+})();
+
+/* ---------- conversor universal ---------- */
+(() => {
+  function upd(){
+    const s = cleanInput($("#cvIn").value), b = +$("#cvBase").value;
+    $("#cvErr").textContent = ""; $("#cvOut").innerHTML = "";
+    if(!s) return;
+    if(!validFor(s, b)){ $("#cvErr").textContent = `Algarismo inválido para a base ${b}: use ${DIG.slice(0,b).split("").join(", ")}.`; return; }
+    if(s.length > 40){ $("#cvErr").textContent = "Número demasiado grande."; return; }
+    const v = parseBase(s, b);
+    const bin = toBase(v, 2);
+    const binG = groupBits(bin, 4).groups.join(" ").replace(/^0+(?=[01])/, "");
+    $("#cvOut").innerHTML = `<div><span>Binário</span><b style="font-size:15px;word-break:break-all">${binG}</b></div><div><span>Octal</span><b>${toBase(v,8)}</b></div><div><span>Decimal</span><b>${fmtPT(v)}</b></div><div><span>Hexadecimal</span><b>${toBase(v,16)}</b></div>`;
+  }
+  $("#cvIn").addEventListener("input", upd); $("#cvBase").addEventListener("change", upd); upd();
+})();
+
+/* ---------- tabela de equivalências ---------- */
+(() => {
+  const tb = $("#eqTable tbody");
+  for(let i=0;i<=16;i++){
+    const tr = document.createElement("tr");
+    const bin = i < 16 ? i.toString(2).padStart(4,"0") : "1 0000";
+    tr.innerHTML = `<td>${i}</td><td class="mono">${bin}</td><td>${i.toString(8)}</td><td>${i.toString(16).toUpperCase()}</td>`;
+    tb.appendChild(tr);
+  }
+  let hidden = -1;
+  $("#eqHide").onclick = () => {
+    hidden = (hidden + 1) % 5;
+    $$("#eqTable tr").forEach(tr => [...tr.children].forEach((td, j) => {
+      const hide = hidden === j && hidden < 4 && td.tagName === "TD";
+      td.style.color = hide ? "transparent" : "";
+      td.style.cursor = hide ? "pointer" : "";
+      td.onclick = hide ? () => { td.style.color = ""; } : null;
+    }));
+    const names = ["Decimal","Binário","Octal","Hexadecimal"];
+    $("#eqHint").textContent = hidden < 4 ? `Coluna “${names[hidden]}” escondida – clique numa célula para a revelar.` : "";
+    $("#eqHide").textContent = hidden < 4 ? "Esconder a coluna seguinte" : "Modo treino: esconder uma coluna";
+  };
+})();
+
+/* ---------- leitura das respostas do treino ---------- */
+function normAns(v, isBased){
+  let s = cleanInput(String(v));
+  s = s.replace(/[(_]?(2|8|10|16)\)?$/, m => (isBased && /[(_]/.test(m)) ? "" : m); // aceita 101101(2) ou 101101_2
+  return stripZeros(s);
+}
+/* ---------- treino ---------- */
+(() => {
+  const TYPES = ["2-10","10-2","8-10","10-8","16-10","10-16","2-8","2-16","16-2","8-16"];
+  const MAX = {1:31, 2:255, 3:4095};
+  let cur = null, answered = false;
+  let st = store.get("drill", {ok:0, tot:0, streak:0, best:0});
+  function stats(){ $("#drOk").textContent = st.ok; $("#drTot").textContent = st.tot; $("#drStreak").textContent = st.streak; $("#drBest").textContent = st.best; store.set("drill", st); }
+  function sumExplain(s, b){
+    const n = s.length;
+    const t = [...s].map((c,i) => `${c}${DIG.indexOf(c)>9?`(${DIG.indexOf(c)})`:""}×${b}<sup>${n-1-i}</sup>`);
+    const v = [...s].map((c,i) => DIG.indexOf(c) * b ** (n-1-i));
+    return `<b>Soma dos pesos:</b> ${s}${sub(b)} = ${t.join(" + ")} = ${v.join(" + ")} = <b>${v.reduce((a,c)=>a+c,0)}</b>`;
+  }
+  function divExplain(n, b){
+    if(n === 0) return "0 vale 0 em qualquer base.";
+    const rows = []; let x = n;
+    while(x > 0){ rows.push(`${x} ÷ ${b} = ${Math.floor(x/b)} resto ${x%b}${x%b>9?` (${DIG[x%b]})`:""}`); x = Math.floor(x/b); }
+    return `<b>Divisões sucessivas por ${b}:</b><br>${rows.join("<br>")}<br>Restos de baixo para cima → <b>${n.toString(b).toUpperCase()}${sub(b)}</b>`;
+  }
+  function grpExplain(s, n, b){
+    const {groups} = groupBits(s, n);
+    return `<b>Grupos de ${n} bits</b> a partir da direita: ${groups.join(" | ")} → ${groups.map(g => DIG[parseInt(g,2)]).join(" | ")} → <b>${stripZeros(groups.map(g => DIG[parseInt(g,2)]).join(""))}${sub(b)}</b>`;
+  }
+  function make(){
+    let type = $("#drType").value; if(type === "mix") type = TYPES[Math.floor(Math.random()*TYPES.length)];
+    const [f, t] = type.split("-").map(Number);
+    const max = MAX[$("#drLvl").value];
+    const v = 2 + Math.floor(Math.random() * (max - 1));
+    const src = v.toString(f).toUpperCase(), ans = v.toString(t).toUpperCase();
+    let expl;
+    if(t === 10) expl = sumExplain(src, f);
+    else if(f === 10) expl = divExplain(v, t);
+    else if(f === 2) expl = grpExplain(src, t === 8 ? 3 : 4, t);
+    else if(t === 2) expl = `<b>Cada algarismo → ${f===16?4:3} bits:</b> ${[...src].map(c => `${c} = ${DIG.indexOf(c).toString(2).padStart(f===16?4:3,"0")}`).join(", ")} → <b>${ans}${sub(2)}</b> (os zeros à esquerda não contam)`;
+    else {
+      const bits = [...src].map(c => DIG.indexOf(c).toString(2).padStart(3,"0"));
+      const {groups} = groupBits(stripZeros(bits.join("")), 4);
+      expl = `<b>Binário como ponte:</b> ${src}${sub(8)} → ${bits.join(" ")} (3 bits por algarismo) → reagrupar em 4: ${groups.join(" ")} → <b>${ans}${sub(16)}</b>`;
+    }
+    expl += `<br><i style="color:var(--muted)">Verificação: ${src}${sub(f)} = ${v}${sub(10)}</i>`;
+    cur = {f, t, src, ans, expl}; answered = false;
+    $("#drQ").innerHTML = `${src}${sub(f)} → ? ${sub(t)} <span style="font-size:14px;color:var(--muted);font-family:var(--sans)">(${BASENAME[f]} para ${BASENAME[t]})</span>`;
+    $("#drA").value = ""; $("#drA").style.borderColor = ""; $("#drFb").textContent = "";
+    $("#drSol").classList.remove("show"); $("#drSol").innerHTML = expl;
+    if(t === 16 || f === 10) $("#drA").placeholder = `resposta em base ${t}`; else $("#drA").placeholder = "resposta";
+  }
+  function check(){
+    if(!cur) return;
+    const a = normAns($("#drA").value, true);
+    if(!a) return;
+    const ok = a === cur.ans;
+    if(!answered){ st.tot++; if(ok){ st.ok++; st.streak++; st.best = Math.max(st.best, st.streak); } else st.streak = 0; answered = true; stats(); }
+    $("#drA").style.borderColor = ok ? "var(--ok)" : "var(--bad)";
+    $("#drFb").textContent = ok ? "Certo! ✓" : `Não – a resposta é ${cur.ans}${""}`;
+    $("#drFb").style.color = ok ? "var(--ok)" : "var(--bad)";
+    if(!ok) $("#drSol").classList.add("show");
+  }
+  $("#drCheck").onclick = check;
+  $("#drA").addEventListener("keydown", e => { if(e.key === "Enter"){ if(answered) make(); else check(); } });
+  $("#drShow").onclick = () => $("#drSol").classList.toggle("show");
+  $("#drNext").onclick = make;
+  $("#drType").onchange = make; $("#drLvl").onchange = make;
+  $("#drReset").onclick = e => { e.preventDefault(); st = {ok:0, tot:0, streak:0, best:0}; stats(); };
+  stats(); make();
+})();
+
+})();
+</script>
+</body>
+</html>
